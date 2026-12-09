@@ -1,0 +1,6 @@
+*.log
+*.tar.gz
+*.bak
+.env
+config/*.conf
+!config/*.conf.example
