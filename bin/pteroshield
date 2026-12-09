@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="/opt/pteroshield"
+ETC="/etc/pteroshield"
+LOG="/var/log/pteroshield"
+BACKUP="/var/backups/pteroshield"
+mkdir -p "$LOG" "$BACKUP"
+for f in "$ETC/settings.conf" "$ETC/cloudflare.conf" "$ETC/telegram.conf"; do
+  [[ -f "$f" ]] && source "$f"
+done
+for f in "$ROOT"/modules/*.sh; do source "$f"; done
+
+log(){ printf '[%s] %s\n' "$(date '+%F %T')" "$*" | tee -a "$LOG/pteroshield.log"; }
+pause(){ read -r -p "Press Enter to continue..." _; }
+need_root(){ [[ $EUID -eq 0 ]] || { echo "Run as root."; exit 1; }; }
+menu(){
+ while true; do
+  clear || true
+  echo "================================================="
+  echo "              PTEROSHIELD FULL PROTECTION"
+  echo "             Security by AstraCodeX"
+  echo "================================================="
+  echo " 1) Security overview / audit"
+  echo " 2) Firewall manager (UFW)"
+  echo " 3) SSH + Fail2ban protection"
+  echo " 4) CrowdSec helper"
+  echo " 5) Nginx security helper"
+  echo " 6) Cloudflare API management"
+  echo " 7) Telegram notification settings/test"
+  echo " 8) Malware / rootkit scan (on-demand)"
+  echo " 9) Live connection snapshot"
+  echo "10) Website traffic monitor"
+  echo "11) Backup PteroShield configuration"
+  echo "12) Restore PteroShield configuration"
+  echo "13) View PteroShield logs"
+  echo "14) Uninstall PteroShield"
+  echo " 0) Exit"
+  read -r -p "Select: " c
+  case "$c" in
+   1) audit_all; pause;;
+   2) firewall_menu; pause;;
+   3) ssh_menu; pause;;
+   4) crowdsec_menu; pause;;
+   5) nginx_menu; pause;;
+   6) cloudflare_menu; pause;;
+   7) telegram_menu; pause;;
+   8) scanner_menu; pause;;
+   9) connection_snapshot; pause;;
+   10) traffic_menu; pause;;
+   11) backup_config; pause;;
+   12) restore_config; pause;;
+   13) tail -n 100 "$LOG/pteroshield.log"; pause;;
+   14) uninstall_menu; pause;;
+   0) exit 0;;
+   *) echo "Invalid option"; sleep 1;;
+  esac
+ done
+}
+need_root
+if [[ "${1:-}" == "--monitor" ]]; then
+  monitor_snapshot
+  exit 0
+fi
+menu
