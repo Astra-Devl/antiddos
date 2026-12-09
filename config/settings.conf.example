@@ -1,1 +1,2 @@
-
+# General PteroShield settings. Keep this file private.
+TELEGRAM_ENABLED="false"
